@@ -23,10 +23,9 @@ export function drawFrame(ctx, world, crowd) {
   drawStands(ctx, world, crowd);
   drawPitch(ctx);
   drawPassLine(ctx, world);
-  drawPressTrailAndArrow(ctx, world);
+  drawPressTrail(ctx, world);
   drawPlayers(ctx, world);
   drawBall(ctx, world);
-  drawPressLabel(ctx, world);
   if (world.phase === 'fulltime') drawConfetti(ctx, CONFETTI);
   drawFooter(ctx, world);
   if (world.phase === 'fulltime') drawFullTimeBanner(ctx, world);
@@ -77,26 +76,64 @@ function drawStands(ctx, world, crowd) {
 // ball is actually on. world.passLanes holds the passer's OTHER
 // options, curved and coloured, so the decision reads in one frame.
 // Without a staged lane the line stays the v2 white straight one.
+// v4: the two lanes differ DRASTICALLY with no legend — the safe
+// lane is thick solid white with a big arrowhead, the risky lane
+// the ball is on is thin dashed amber.
 function drawPassLine(ctx, world) {
   const ball = world.ball;
   if (world.passLanes) {
     for (const lane of world.passLanes) {
       ctx.save();
       ctx.strokeStyle = lane.color || 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([14, 10]);
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(lane.fromX, lane.fromY);
       ctx.quadraticCurveTo(lane.ctrlX, lane.ctrlY, lane.toX, lane.toY);
       ctx.stroke();
+      // Big arrowhead at t=0.85 along the curve — it stops short of
+      // the receiver, so the player's capsule never covers it.
+      const t = 0.85;
+      const mt = 1 - t;
+      const ax = mt * mt * lane.fromX + 2 * mt * t * lane.ctrlX + t * t * lane.toX;
+      const ay = mt * mt * lane.fromY + 2 * mt * t * lane.ctrlY + t * t * lane.toY;
+      let tx = 2 * mt * (lane.ctrlX - lane.fromX) + 2 * t * (lane.toX - lane.ctrlX);
+      let ty = 2 * mt * (lane.ctrlY - lane.fromY) + 2 * t * (lane.toY - lane.ctrlY);
+      const tl = Math.hypot(tx, ty) || 1;
+      tx /= tl;
+      ty /= tl;
+      const px = -ty;
+      const py = tx;
+      ctx.fillStyle = '#071022';
+      ctx.beginPath();
+      ctx.moveTo(ax + tx * 6, ay + ty * 6);
+      ctx.lineTo(ax - tx * 24 - px * 17, ay - ty * 24 - py * 17);
+      ctx.lineTo(ax - tx * 24 + px * 17, ay - ty * 24 + py * 17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - tx * 22 - px * 13, ay - ty * 22 - py * 13);
+      ctx.lineTo(ax - tx * 22 + px * 13, ay - ty * 22 + py * 13);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
   }
   if (!isPassing(ball) || ball.receiver == null) return;
   ctx.save();
-  ctx.strokeStyle = ball.laneCtrl ? '#ffb03a' : 'rgba(255,255,255,0.9)';
-  ctx.lineWidth = 4;
-  ctx.setLineDash([14, 10]);
+  if (ball.laneCtrl) {
+    // The RISKY lane: thin amber dashes, no arrowhead — the opposite
+    // of the safe lane in width, contour, and colour alike.
+    ctx.strokeStyle = '#ffb03a';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 10]);
+  } else {
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([14, 10]);
+  }
   ctx.beginPath();
   ctx.moveTo(ball.fromX, ball.fromY);
   if (ball.laneCtrl) ctx.quadraticCurveTo(ball.laneCtrl.x, ball.laneCtrl.y, ball.toX, ball.toY);
@@ -105,11 +142,13 @@ function drawPassLine(ctx, world) {
   ctx.restore();
 }
 
-// ---- Press duel (cover only): motion trail + arrow, under the
-// players so the discs cover the ends, and the PRESS! shout on top.
-// The duel is staged as world.pressDuel {fromX, fromY, toX, toY}:
-// presser -> gassed carrier. Nothing is drawn without it.
-function drawPressTrailAndArrow(ctx, world) {
+// ---- Press duel (cover only): motion trail behind the presser,
+// under the players so the capsules cover the ends. v4: longer,
+// thicker, higher-contrast than v3 (the v3 trail died at 300px),
+// and NO arrow, NO label — the lunge itself is the drama, not
+// text. The duel is staged as world.pressDuel {fromX, fromY,
+// toX, toY}: presser -> gassed carrier. Nothing is drawn without it.
+function drawPressTrail(ctx, world) {
   const duel = world.pressDuel;
   if (!duel) return;
   const dx = duel.toX - duel.fromX;
@@ -117,91 +156,54 @@ function drawPressTrailAndArrow(ctx, world) {
   const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len;
   const uy = dy / len;
-  const px = -uy;
-  const py = ux;
   ctx.save();
   // Motion trail: three fading red streaks behind the presser,
   // along the press direction — he is sprinting, not standing.
   ctx.lineCap = 'round';
-  const trail = [[35, 16, 0.55], [65, 12, 0.35], [95, 8, 0.18]];
+  const trail = [[40, 22, 0.7], [80, 16, 0.45], [120, 10, 0.25]];
   for (const [off, w, a] of trail) {
     const cx = duel.fromX - ux * off;
     const cy = duel.fromY - uy * off;
     ctx.strokeStyle = `rgba(255,90,60,${a})`;
     ctx.lineWidth = w;
     ctx.beginPath();
-    ctx.moveTo(cx - ux * 13, cy - uy * 13);
-    ctx.lineTo(cx + ux * 13, cy + uy * 13);
+    ctx.moveTo(cx - ux * 18, cy - uy * 18);
+    ctx.lineTo(cx + ux * 18, cy + uy * 18);
     ctx.stroke();
   }
-  // Thick arrow, presser -> carrier: dark outline, amber core, head
-  // stopping just outside the carrier's disc. The shaft runs from
-  // the presser's edge to the head's base.
-  const tipX = duel.toX - ux * 34;
-  const tipY = duel.toY - uy * 34;
-  const baseX = duel.toX - ux * 58;
-  const baseY = duel.toY - uy * 58;
-  const startX = duel.fromX + ux * 36;
-  const startY = duel.fromY + uy * 36;
-  ctx.lineCap = 'butt';
-  ctx.strokeStyle = '#071022';
-  ctx.lineWidth = 14;
-  ctx.beginPath();
-  ctx.moveTo(startX, startY);
-  ctx.lineTo(baseX, baseY);
-  ctx.stroke();
-  ctx.strokeStyle = '#ffb03a';
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.moveTo(startX, startY);
-  ctx.lineTo(baseX, baseY);
-  ctx.stroke();
-  ctx.fillStyle = '#071022';
-  ctx.beginPath();
-  ctx.moveTo(tipX + ux * 5, tipY + uy * 5);
-  ctx.lineTo(baseX - px * 17, baseY - py * 17);
-  ctx.lineTo(baseX + px * 17, baseY + py * 17);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#ffb03a';
-  ctx.beginPath();
-  ctx.moveTo(tipX, tipY);
-  ctx.lineTo(baseX - px * 13, baseY - py * 13);
-  ctx.lineTo(baseX + px * 13, baseY + py * 13);
-  ctx.closePath();
-  ctx.fill();
   ctx.restore();
 }
 
-function drawPressLabel(ctx, world) {
-  if (!world.pressDuel) return;
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '900 44px Arial, sans-serif';
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = '#071022';
-  ctx.strokeText('PRESS!', 720, 308);
-  ctx.fillStyle = '#ffb03a';
-  ctx.fillText('PRESS!', 720, 308);
-  ctx.restore();
+// ---- Players: directional capsule silhouettes, not flat discs ----
+// Top-down capsule: the kit body stretched along the facing
+// direction (toward the ball — the thing every player watches),
+// a head circle poking past the leading tip, two short trailing
+// legs, and the number upright in the middle so it stays legible
+// at any rotation. A pressing player LUNGES (longer capsule); a
+// gassed player SLUMPS (shorter, darker, smaller head). The diving
+// keeper keeps his stretched dive from v2.
+function headingOf(p, world) {
+  const pos = ballScreen(world.ball);
+  const dx = pos.x - p.x;
+  const dy = pos.y - p.y;
+  if (Math.hypot(dx, dy) > 4) return Math.atan2(dy, dx);
+  return p.team === 'ember' ? 0 : Math.PI;
 }
 
-// ---- Players: kit circle, number, stamina bar, press marker ----
 function drawPlayers(ctx, world) {
   for (const p of world.players) {
     const kit = kitOf(p);
     const exhausted = isExhausted(p);
 
-    // Press marker: a dashed amber ring + arrow toward the ball, so
-    // the press reads as an action, not a pose.
+    // Press marker: a dashed amber ring, wide enough to enclose the
+    // lunging capsule, so the ring reads as a ring, not a cut.
     if (p.pressing) {
       ctx.save();
       ctx.strokeStyle = '#ffb03a';
       ctx.lineWidth = 6;
       ctx.setLineDash([12, 9]);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, PLAYER.radius + 15, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, PLAYER.radius + 31, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -238,15 +240,52 @@ function drawPlayers(ctx, world) {
       ctx.textBaseline = 'middle';
       ctx.fillText(String(p.num), p.x, p.y - 2);
     } else {
-      ctx.fillStyle = exhausted ? '#8a8f98' : kit.shirt;
+      const ang = headingOf(p, world);
+      const rx = exhausted
+        ? PLAYER.radius * 1.15
+        : p.pressing ? PLAYER.radius * 1.75 : PLAYER.radius * 1.5;
+      const ry = exhausted ? PLAYER.radius * 0.7 : PLAYER.radius * 0.78;
+      const headR = exhausted ? 9 : 12;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+      // Capsule body: shirt colour, dark outline.
+      ctx.fillStyle = exhausted ? '#6f737a' : kit.shirt;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, PLAYER.radius, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.lineWidth = 5;
       ctx.strokeStyle = '#0a1428';
       ctx.stroke();
-      ctx.fillStyle = kit.shorts;
-      ctx.fillRect(p.x - PLAYER.radius + 6, p.y + 12, PLAYER.radius * 2 - 12, 13);
+      // Shorts band across the rear third, clipped to the body.
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = exhausted ? '#4a4d52' : kit.shorts;
+      ctx.fillRect(-rx * 0.62, -ry, rx * 0.3, ry * 2);
+      ctx.restore();
+      // Trailing legs: two short dark strokes at the rear.
+      ctx.strokeStyle = '#0a1428';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.68, -ry * 0.55);
+      ctx.lineTo(-rx * 1.04, -ry * 0.8);
+      ctx.moveTo(-rx * 0.68, ry * 0.55);
+      ctx.lineTo(-rx * 1.04, ry * 0.8);
+      ctx.stroke();
+      // Head at the leading tip, poking past the body.
+      ctx.fillStyle = exhausted ? '#a08b74' : '#eec39a';
+      ctx.beginPath();
+      ctx.arc(rx * 0.92, 0, headR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#0a1428';
+      ctx.stroke();
+      ctx.restore();
+      // Number upright at the centre — never rotated, so it stays
+      // legible even when the body points anywhere.
       ctx.fillStyle = kit.number;
       ctx.font = '900 30px Arial, sans-serif';
       ctx.textAlign = 'center';
@@ -254,21 +293,45 @@ function drawPlayers(ctx, world) {
       ctx.fillText(String(p.num), p.x, p.y - 2);
     }
 
-    // Stamina bar above the player: green when fresh, amber when low,
-    // red when gassed — readable by shape and colour, not by a label.
-    // v3: lifted a little further off the disc (radius + 28) so the
-    // bar never sits on the player's number.
+    // Stamina bar: above the player, UNLESS another player's body
+    // would sit under it — then below instead (v3 regression: the
+    // shot-4 keeper's bar cut across scorer 9's capsule). Green
+    // when fresh, amber when low, red when gassed — readable by
+    // shape and colour, not by a label. v3: lifted a little further
+    // off the disc (radius + 28) so the bar never sits on the
+    // player's number.
     const w = 72;
     const h = 12;
     const bx = p.x - w / 2;
-    const by = p.y - PLAYER.radius - 28;
+    const byAbove = p.y - PLAYER.radius - 28;
+    let by = byAbove;
+    for (const q of world.players) {
+      if (q === p) continue;
+      if (q.x > bx - PLAYER.radius && q.x < bx + w + PLAYER.radius
+        && q.y > byAbove - PLAYER.radius && q.y < byAbove + h + PLAYER.radius) {
+        by = p.y + PLAYER.radius + 16;
+        break;
+      }
+    }
     const frac = staminaFraction(p);
-    ctx.fillStyle = '#0a1428';
-    ctx.fillRect(bx - 2, by - 2, w + 4, h + 4);
-    ctx.fillStyle = '#333333';
-    ctx.fillRect(bx, by, w, h);
-    ctx.fillStyle = frac > 0.5 ? '#37e08a' : frac > 0.2 ? '#ffb03a' : '#e8392e';
-    ctx.fillRect(bx, by, Math.max(0, w * frac), h);
+    if (exhausted) {
+      // A gassed player reads by shape AND colour: an EMPTY red bar
+      // — dark track, thick red border, only a sliver of red fill —
+      // against the presser's full green bar.
+      ctx.fillStyle = '#e8392e';
+      ctx.fillRect(bx - 4, by - 4, w + 8, h + 8);
+      ctx.fillStyle = '#1a0505';
+      ctx.fillRect(bx, by, w, h);
+      ctx.fillStyle = '#e8392e';
+      ctx.fillRect(bx, by, Math.max(2, w * frac), h);
+    } else {
+      ctx.fillStyle = '#0a1428';
+      ctx.fillRect(bx - 2, by - 2, w + 4, h + 4);
+      ctx.fillStyle = '#333333';
+      ctx.fillRect(bx, by, w, h);
+      ctx.fillStyle = frac > 0.5 ? '#37e08a' : frac > 0.2 ? '#ffb03a' : '#e8392e';
+      ctx.fillRect(bx, by, Math.max(0, w * frac), h);
+    }
   }
 }
 

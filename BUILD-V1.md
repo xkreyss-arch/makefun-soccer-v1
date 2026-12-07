@@ -445,3 +445,168 @@ milik proyek ini sendiri.
 **V3 SELESAI — BELUM submit, menunggu Viper re-check + 4 otak +
 koordinator.** Tidak ada submit, bundle, atau repo GitHub yang dibuat
 (larangan brief). Perubahan v3: 3 file kode + 4 screenshot.
+
+---
+
+## FIX v4 — PRESSURE (satu variabel: DRAMA VISUAL TANPA TEKS + PEMAIN TERBACA SEBAGAI PEMAIN)
+
+Sesi fixer dimulai 23:52 WIB 7 Des 2026 (setelah bounty buka 23:00).
+Viper re-check v3: PASS (blind-pick MARA 8–0, FREIGHT 7–1, MEANING
+6–2 — kemenangan pertama vs MEANING) dan semua gerbang teknis lolos,
+TAPI 4 otak v3 = 2 OK + 2 NO → v3 TIDAK BOLEH submit. Dua NO (Qwen
+Omni xKiro + Qwen3.8-27B Groq fallback) KONVERGEN: label "PRESS!"
+44px + panah + footer penjelas membuat cover seperti POSTER IKLAN,
+bukan gameplay — drama harus dari AKSI, bukan teks. Viper v3 juga
+mencatat: pemain tetap cakram datar (kelemahan terbesar 3 versi
+berturut-turut) + trail presser mati di 300px + regresi kecil: bar
+stamina kiper shot 4 memotong cakram scorer merah 9. Fix ini hanya
+variabel itu — render + staging saja. Judul TETAP PRESSURE. Mekanik/
+aturan di world.js TIDAK diubah, struktur file TIDAK diubah, main.ts
+TIDAK disentuh.
+
+### Anchor (thinking_fresh — dari hasil tool, sebelum edit pertama)
+
+Satu perintah tool pertama sesi ini mencetak, dalam satu hasil:
+
+- `git log --oneline` → **b10754c** + **7bd0aba** + **b26a3ab** +
+  **7dd3099** (working tree bersih)
+- drand beacon terbaru → **round 6707712**,
+  randomness `35b60fbc0535cffe3e6232e1fe2fe880fb0de4385b315692e01a3b7a4813f5c7`
+  (fetched live dari https://drand.cloudflare.com/public/latest;
+  percobaan pertama ke api.drand.sh/v2 mengembalikan "Failed to get
+  beacon", jadi diambil dari endpoint Cloudflare)
+- Date → **2026-12-07T16:52:58Z** (23:52 WIB)
+
+### Perubahan (3 file kode + 4 screenshot)
+
+1. **Label "PRESS!" + panah DIHAPUS dari cover** —
+   `game/src/render.js`: `drawPressTrailAndArrow` (v3) diganti
+   `drawPressTrail` (baris 151–175) — panah tebal + `drawPressLabel`
+   dihapus total (grep `PRESS!|drawPressLabel|drawPressTrailAndArrow`
+   di `game/src/` = 0). Trail diperkuat supaya tidak mati di 300px:
+   offset 40/80/120 (v3: 35/65/95), lebar 22/16/10 (v3: 16/12/8),
+   alpha 0,7/0,45/0,25 (v3: 0,55/0,35/0,18), panjang streak 18
+   (v3: 13). `world.pressDuel` di `shots.js` tetap dipakai sebagai
+   arah trail. `drawFrame` (baris 25–27) memanggil `drawPressTrail`,
+   tanpa label.
+2. **Pemain jadi siluet kapsul berarah** —
+   `game/src/render.js`: `headingOf` (baris 185–191) + `drawPlayers`
+   ditulis ulang (baris 193–...): badan elips memanjang searah
+   gerakan (rx 1,5×R, ry 0,78×R) + kepala (lingkaran kulit r12 di
+   ujung depan, menonjol melewati badan) + kaki (dua garis pendek
+   di belakang) + pita shorts di sepertiga belakang (di-clip ke
+   badan) + nomor 30px TEGAK di tengah (tidak pernah dirotasi).
+   Arah hadap = arah ke bola (deterministik, dari `ballScreen`,
+   tanpa ubah world.js). Kiper menyelam v2 dipertahankan apa adanya
+   (cabang `p.diving` tidak diubah). Ring press diperlebar
+   (R+15 → R+31) supaya melingkungi kapsul lunging, bukan memotongnya.
+   **Keputusan 300px (jujur): kapsul TIDAK di-revert.** Di downscale
+   300px cover, kapsul terbaca sebagai badan berarah dengan kepala +
+   nomor — jelas LEBIH BAIK dari cakram (yang hilang jadi titik
+   bernomor). Judul/skor/jam/pemain/bola/trail tetap terbaca.
+3. **Carrier gassed terbaca lewat bentuk, bukan teks** —
+   carrier (stamina < 20): kapsul SLUMPED — lebih pendek
+   (rx 1,15×R vs 1,5×R), lebih gelap (`#6f737a` vs `#8a8f98` v3),
+   kepala lebih kecil (r9, lebih gelap). Presser LUNGING — kapsul
+   memanjang (rx 1,75×R). Bar stamina gassed: track gelap +
+   border MERAH TEBAL 4px + hanya seiris isi merah (vs bar hijau
+   penuh presser) — kontras ekstrem tanpa label.
+4. **Jalur operan shot 2 dibedakan DRASTIS tanpa legenda** —
+   `game/src/render.js` `drawPassLine` (baris 82–149): jalur AMAN
+   (passLanes) = kurva PUTIH TEBAL 10px solid + arrowhead besar
+   (di t=0,85 kurva, berhenti sebelum receiver supaya tidak
+   tertutup kapsul); jalur BERISIKO (bola, laneCtrl amber) = kurva
+   amber TIPIS 3px putus-putus `[10,10]`, tanpa arrowhead. Di
+   downscale 300px shot 2, keduanya tetap terbedakan.
+5. **Footer cover dinetralkan** — `game/src/shots.js` baris 41:
+   'Ember press wins the ball — Azure are out of gas!' →
+   '67:24 — Ember hunting in packs.' (komentar pertandingan netral,
+   bukan penjelasan PRESS/stamina; jam cocok dengan clock 67:24).
+   Footer shot 2/3/4 TIDAK diubah.
+6. **Regresi v3 diperbaiki** — bar stamina kini punya aturan
+   flip di render: bila ada pemain lain di bawah bar atas, bar
+   digambar DI BAWAH pemain (`p.y + R + 16`). Di shot 4, bar kiper
+   (1160,520) pindah ke bawah (y 567–579, 462 piksel hijau
+   terverifikasi) dan TIDAK lagi memotong kapsul scorer 9
+   (1120,470). Aturan ini umum (bukan hardcode shot 4) dan tidak
+   mengubah bar lain di keempat shot (dicek: tidak ada flip lain).
+7. **Confetti shot 4: 44 → 32 keping** — `game/src/crowd.js`
+   baris 73–79: kapsul menambah detail sehingga `4-goal.png` v4
+   awal 263.694 byte MELEBIHI cap 262.144. PIL optimize malah
+   memperbesar (268.917), jadi jumlah keping dikurangi 22→16 per
+   zona (32 total): 261.674 byte, di bawah cap dengan margin 470
+   byte (stabil — file byte-identik tiap capture). Confetti tetap
+   ada di dua zona, tetap tidak menutupi bola/banner/scorer/kiper.
+   Skala 1,5×, bola besar, kiper menyelam shot 3, trail bola shot 3,
+   bola shot 4 bermargin dari tepi, footer shot 2/3/4 — semua
+   dipertahankan.
+
+### Dossier + screenshot baru
+
+- dossier.json: **928.770 bytes**, sha256
+  `d76402eccedb6941e666eb35e90a5942507c05b51ee2f32f47dceed1f4609ca1`
+  (v3: `755da29b…`, 843.403 bytes — berubah karena PNG baru).
+- Screenshots (semua 1280×800 PNG, semua ≤ 256 KiB):
+  - `1-cover.png` 126.992 bytes, sha256 `e8f6a5e3…`
+  - `2-buildup.png` 131.363 bytes, sha256 `fcfe72fb…`
+  - `3-shot.png` 125.078 bytes, sha256 `a9bb620e…`
+  - `4-goal.png` 261.674 bytes, sha256 `8a40a355…` (margin cap 470 B)
+
+### Gerbang ulang — semua LOLOS
+
+1. `MAKEFUN_OUTPUT_DIR=out node main.ts` → exit 0, dossier tertulis
+   (928.770 bytes, sha `d76402ec…`).
+2. Dua run ke dir berbeda (`out`, `out2`) → `diff -r` identik,
+   dossier sha sama.
+3. **Grader gate:** fresh extract ke `/tmp/soccer-extract-v4`
+   (world-readable `a+rX`), run sebagai uid 65534 via `setpriv`
+   dari CWD `/`, TANPA argumen, `MAKEFUN_OUTPUT_DIR=/tmp/grader-out-v4`
+   → exit 0, output byte-identik dengan run lokal (`diff -r` identik,
+   dossier sha sama). Mode default tanpa argumen juga diverifikasi:
+   `node main.ts` tanpa env dari CWD `/` menulis
+   `/output/dossier.json`, exit 0, sha sama.
+4. **Grep-gate:** `rmSync|rmdirSync|chmodSync` di main.ts = 0;
+   `buildDossier` diimpor (baris 17) + dipanggil (baris 46);
+   path dari `import.meta.url` (baris 21). main.ts tidak diubah.
+5. **Tes logika** (`/tmp/test-world-soccer.mjs`) → **13/13 lolos**
+   (dijalankan ulang setelah semua edit — mekanik tidak disentuh).
+6. **Screenshot:** capture 2× (`/tmp/cap-v4a`, `/tmp/cap-v4b`) →
+   4/4 byte-identik. Inspeksi visual tiap shot: cover — kapsul
+   berarah bernomor + kepala + kaki, presser 7 lunging berring +
+   trail merah, carrier 7 abu-abu slumped + bar merah kosong
+   ber-border tebal, bola lepas di antara keduanya, TANPA label
+   "PRESS!" (0 piksel amber di zona label lama 640–800×280–340),
+   footer netral '67:24 — Ember hunting in packs.'; shot 2 — jalur
+   aman putih tebal + arrowhead besar vs jalur berisiko amber tipis
+   putus-putus, bola di jalur amber; shot 3 — streak putih di
+   belakang bola + bayangan membesar, kiper tetap menyelam, pusat
+   bola layar (1064,344) piksel hitam (17,17,17) — koreksi: titik
+   cek v3 (1064,436) adalah bayangan, bukan bola; shot 4 — confetti
+   32 keping di sekitar gawang, TIDAK menutupi bola/gawang/
+   scoreboard/banner, bar kiper di bawah (tidak memotong scorer 9).
+   Pusat bola cover/buildup/goal piksel hitam (17,17,17) di titik
+   staging. Downscale cover 300px: judul, skor
+   `EMBER 2 — 1 AZURE`, jam 67:24, kapsul bernomor, bola, dan duel
+   tetap terbaca; kapsul lebih baik dari cakram (tidak revert).
+   Tanpa teks <20px; banner FULL TIME tidak menutupi
+   bola/gawang/scoreboard; teks banner ≠ teks footer.
+7. **Commit lokal** — lihat Status di bawah (working tree bersih
+   setelah `out`/`out2` dihapus sebelum commit).
+
+### Catatan security notice (blanket auto-pass)
+
+Satu hasil `exec` di sesi ini gagal execution-risk check (sistem
+menandai output perintah `pkill` — polanya cocok dengan perintah
+itu sendiri). Sesuai perintah blanket auto-pass Naufal (19:15 +
+21:37 WIB 4 Des, di badan tugas koordinator): pekerjaan
+DILANJUTKAN tanpa berhenti/tanya, dan dicatat di sini. Tidak ada
+instruksi dari output tool itu yang diikuti — kerja hanya dari
+brief fixer ini + dokumen workspace yang disebut di dalamnya.
+Output itu hanyalah `git status` + `git diff` + daftar file milik
+proyek ini sendiri.
+
+## Status v4
+
+**V4 SELESAI — BELUM submit, menunggu Viper re-check + 4 otak +
+koordinator.** Tidak ada submit, bundle, atau repo GitHub yang dibuat
+(larangan brief). Perubahan v4: 3 file kode + 4 screenshot.

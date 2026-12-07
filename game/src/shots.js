@@ -38,7 +38,7 @@ function stageCover(world) {
   world.clockSeconds = 67 * 60 + 24;
   world.score = { ember: 2, azure: 1 };
   world.phase = 'buildup';
-  world.message = 'Ember press wins the ball — Azure are out of gas!';
+  world.message = '67:24 — Ember hunting in packs.';
   // The sprint-presser: Ember mid, charging in with stamina to burn.
   const presser = place(find(world, 'ember', 'mid'), 600, 390);
   presser.pressing = true;
@@ -54,7 +54,9 @@ function stageCover(world) {
   // arrow stays visible past the ball, toward the carrier.
   world.ball.x = 648;
   world.ball.y = 444;
-  // The duel cue for the render: trail + arrow + PRESS! label.
+  // The duel cue for the render: the sprint trail only (v4 — no
+  // arrow, no label; the lunge is the drama). The footer is neutral
+  // match commentary, not a mechanic explanation.
   world.pressDuel = { fromX: presser.x, fromY: presser.y, toX: carrier.x, toY: carrier.y };
   const presser2 = place(find(world, 'azure', 'def'), 760, 520);
   presser2.stamina = 88;

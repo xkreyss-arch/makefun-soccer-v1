@@ -70,9 +70,13 @@ export function makeConfetti(seed = 1) {
     { x0: 1060, x1: 1265, y0: 250, y1: 330 },
     { x0: 1060, x1: 1265, y0: 570, y1: 660 },
   ];
+  // v4: 16 pieces per zone (32 total) — the v3 count of 22/zone pushed
+  // shot 4's PNG over the 256 KiB dossier cap once the capsule
+  // players added detail; 32 pieces keep the celebration while the
+  // file stays under the cap.
   const pieces = [];
   for (const z of zones) {
-    for (let i = 0; i < 22; i += 1) {
+    for (let i = 0; i < 16; i += 1) {
       pieces.push({
         x: z.x0 + rng() * (z.x1 - z.x0),
         y: z.y0 + rng() * (z.y1 - z.y0),
