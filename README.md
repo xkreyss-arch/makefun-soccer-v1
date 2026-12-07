@@ -1,5 +1,9 @@
 # PRESSURE — press to steal, stamina pays for it
 
+[![bounty](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/xkreyss-arch/makefun-soccer-v1/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/xkreyss-arch/makefun-soccer-v1/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+
 A 5-a-side soccer game for the make.fun best-soccer-game bounty.
 Canvas 1280×800, deterministic seed 1, no external assets, no network.
 
@@ -23,10 +27,12 @@ the ball without chasing it.
 Four staged states, real renders of the game code (`?shot=<name>&seed=1`):
 
 1. `1-cover.png` — mid-match hero: pitch, two goals, two teams, ball,
-   scoreboard and clock in one frame.
-2. `2-buildup.png` — a pass travelling, stamina bars visible.
-3. `3-shot.png` — the ball rising toward goal, keeper diving.
-4. `4-goal.png` — ball in the net, crowd standing, FULL TIME.
+   scoreboard and clock in one frame; the press duel (lunging presser,
+   gassed carrier with empty red bar + GASSED tag).
+2. `2-buildup.png` — two pass lanes (thick safe white, thin risky amber),
+   stamina bars visible.
+3. `3-shot.png` — the ball rising toward goal with motion trail, keeper diving.
+4. `4-goal.png` — ball in the net, crowd standing, confetti, FULL TIME.
 
 ## Files
 
