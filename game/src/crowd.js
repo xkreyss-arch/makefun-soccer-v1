@@ -32,7 +32,7 @@ export function makeCrowd(seed = 1) {
 export function drawCrowd(ctx, fans, excited) {
   for (const fan of fans) {
     const baseY = fan.stand === 'top' ? 104 + fan.row * 15 : 704 + fan.row * 13;
-    const standH = excited ? 15 : 10;
+    const standH = excited ? 18 : 10;
     const bob = excited ? Math.sin(fan.wave) * 2 : 0;
     ctx.fillStyle = fan.colour;
     // Body.
@@ -41,14 +41,15 @@ export function drawCrowd(ctx, fans, excited) {
     ctx.fill();
     ctx.fillRect(fan.x - 4, baseY + 8 + bob, 8, standH - 6);
     if (excited) {
-      // Raised arms.
+      // Raised arms — longer and higher at full time, so the
+      // celebration reads as standing, not sitting.
       ctx.strokeStyle = fan.colour;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(fan.x - 4, baseY + 10 + bob);
-      ctx.lineTo(fan.x - 9, baseY + 1 + bob);
+      ctx.lineTo(fan.x - 11, baseY - 1 + bob);
       ctx.moveTo(fan.x + 4, baseY + 10 + bob);
-      ctx.lineTo(fan.x + 9, baseY + 1 + bob);
+      ctx.lineTo(fan.x + 11, baseY - 1 + bob);
       ctx.stroke();
     }
   }
@@ -56,4 +57,42 @@ export function drawCrowd(ctx, fans, excited) {
   ctx.fillStyle = 'rgba(10,20,40,0.25)';
   ctx.fillRect(48, 100, 1184, 4);
   ctx.fillRect(48, 740, 1184, 4);
+}
+
+// Confetti for a goal at full time: deterministic pieces around the
+// goal, in two clear zones — above the goal box and below it — kept
+// clear of the ball (1240,426), the FULL TIME banner (y 170-234),
+// the scorer (1120,470) and the keeper (1160,520).
+export function makeConfetti(seed = 1) {
+  const rng = makeRng(seed + 911);
+  const palette = ['#ffb03a', '#f5c518', '#ffffff', '#ff8fb0', '#37e08a', '#7fd4ff', '#e8392e'];
+  const zones = [
+    { x0: 1060, x1: 1265, y0: 250, y1: 330 },
+    { x0: 1060, x1: 1265, y0: 570, y1: 660 },
+  ];
+  const pieces = [];
+  for (const z of zones) {
+    for (let i = 0; i < 22; i += 1) {
+      pieces.push({
+        x: z.x0 + rng() * (z.x1 - z.x0),
+        y: z.y0 + rng() * (z.y1 - z.y0),
+        w: 5 + rng() * 5,
+        h: 4 + rng() * 4,
+        colour: palette[Math.floor(rng() * palette.length)],
+        rot: rng() * Math.PI,
+      });
+    }
+  }
+  return pieces;
+}
+
+export function drawConfetti(ctx, pieces) {
+  for (const p of pieces) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.colour;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  }
 }

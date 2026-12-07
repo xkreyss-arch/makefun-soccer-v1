@@ -298,3 +298,150 @@ hanyalah `git log` + `BUILD-V1.md` milik proyek ini sendiri.
 **V2 SELESAI — BELUM submit, menunggu Viper re-check + 4 otak +
 koordinator.** Tidak ada submit, bundle, atau repo GitHub yang dibuat
 (larangan brief). Perubahan v2: 3 file kode + 4 screenshot.
+
+---
+
+## FIX v3 — PRESSURE (satu variabel: konsekuensi PRESS terlihat sebagai DRAMA)
+
+Sesi fixer dimulai 23:41 WIB 7 Des 2026 (setelah bounty buka 23:00).
+Viper re-check v2: PASS (blind-pick vs MARA 8–0, vs FREIGHT LINE 7–1,
+vs MEANING BRIDGE 4–4), semua gerbang teknis lolos, TAPI 4 otak v2 =
+2 OK + 2 NO → v2 TIDAK BOLEH submit. Dua NO (Qwen Omni xKiro +
+Qwen3.8-27B Groq, slot fallback DeepSeek) konvergen pada SATU
+diagnosis: konsekuensi PRESS/stamina tidak terlihat sebagai DRAMA di
+frame statis — shot 2 garis operan biasa tanpa urgensi, shot 3 flat
+tanpa trail, crowd tipis, stamina bar tidak mengkomunikasikan
+dilema. Groq (OK) menambahkan: passing butuh lintasan ganda. Fix ini
+hanya variabel itu — render + staging saja. Judul TETAP PRESSURE
+(terkunci; saran retitle salah satu otak DITOLAK). Humanoid sprite
+TIDAK masuk scope v3 (perubahan kedua, risiko tinggi). Mekanik/
+aturan di world.js TIDAK diubah, struktur file TIDAK diubah, main.ts
+TIDAK disentuh.
+
+### Anchor (thinking_fresh — dari hasil tool, sebelum edit pertama)
+
+Satu perintah tool pertama sesi ini mencetak, dalam satu hasil:
+
+- `git log --oneline` → **7bd0aba** + **b26a3ab** + **7dd3099**
+  (tree berisi hanya out/ + out2/ untracked)
+- drand beacon terbaru → **round 6707689**,
+  randomness `a4c1a51792a4de153d9c52f4e9fe3fb64fcf2eaccb5c2f4c829df2813ad387d5`
+  (fetched live dari https://api.drand.sh/public/latest)
+- Date → **2026-12-07T16:41:44Z** (23:41 WIB)
+
+### Perubahan (3 file kode + 4 screenshot)
+
+1. **Cover direstage sebagai momen press yang menentukan** —
+   `game/src/shots.js` baris 31–70 (stageCover ditulis ulang):
+   presser kini EMBER mid (600,390), stamina 58, pressing=true
+   (ring amber); carrier kini AZURE mid (730,450), stamina 6
+   (< 20 → abu-abu via isExhausted, bar KOSONG); bola lepas di
+   antara keduanya (648,444), sengaja 29px di luar garis panah
+   supaya panah tetap terlihat melewati bola. `world.pressDuel`
+   (baris 58) membawa koordinat duel ke render. Pesan footer:
+   'Ember press wins the ball — Azure are out of gas!'
+   `game/src/render.js`: `drawPressTrailAndArrow` (baris 112–172)
+   — 3 streak merah memudar di belakang presser (offset 35/65/95,
+   alpha 0,55/0,35/0,18) + panah tebal amber ber-outline gelap
+   (shaft 10px di atas outline 14px, kepala panah berhenti 34px
+   dari pusat carrier, tepat di luar cakram); digambar SEBELUM
+   pemain supaya ujungnya tertutup cakram. `drawPressLabel`
+   (baris 175–189) — 'PRESS!' 44px bold outline di (720,308),
+   di atas duel, tidak menabrak bar stamina mana pun (bar presser
+   di y 331–343, label berakhir y 330).
+2. **Shot 2: keputusan operan, bukan satu garis** —
+   `game/src/shots.js` baris 76–126: bola di jalur through-ball
+   melengkung amber (`ball.laneCtrl` (640,445), baris 100);
+   `world.passLanes` (baris 105–107) — satu jalur aman putih
+   melengkung ke Ember mid (600,320), kontrol (470,390); presser
+   Azure def (560,580) pressing=true stamina 42 mendekat ke
+   passer; gassed Azure mid pindah ke (480,610) supaya tidak
+   bertabrakan dengan presser baru. `game/src/render.js`
+   `drawPassLine` (baris 75–107): gambar passLanes melengkung
+   dulu, lalu jalur bola (amber bila laneCtrl, putih lurus seperti
+   v2 bila tidak — live play tidak berubah pikselnya). Pesan:
+   'Two lanes open — safe or through-ball?'
+3. **Shot 3: tembakan terbaca meninggi** — `game/src/render.js`
+   `drawBall` (baris 278–343): bayangan membesar + turun saat
+   bola naik (z=92 → rx 31→44,8, ry 10→13,7, offset +12→+20);
+   height arc ditebalkan (lineWidth 3→5); 3 streak putih memudar
+   di belakang bola sepanjang jalur terbang (offset 42/78/114,
+   alpha 0,6/0,4/0,22). Staging shot 3 TIDAK diubah (kiper
+   menyelam dipertahankan).
+4. **Shot 4: selebrasi gol** — `game/src/crowd.js`: `makeConfetti`
+   + `drawConfetti` (baris 60–98) — 44 keping deterministik
+   (seed 1+911) di dua zona sekitar gawang (x 1060–1265,
+   y 250–330 di atas dan y 570–660 di bawah kotak penalti),
+   dijaga clear dari bola (1240,426), banner (y 170–234), scorer
+   (1120,470), dan kiper (1160,520); crowd excited lebih tegas
+   (standH 15→18, lengan ke ±11 / y−1, baris 35/43–46).
+   `game/src/render.js` baris 17 + 30: `CONFETTI = makeConfetti(1)`
+   sekali di module, digambar hanya saat phase fulltime.
+5. **Stamina bar tidak menutupi nomor** — `game/src/render.js`
+   baris 264: offset bar `p.y - radius - 20` → `- 28` (ukuran
+   tetap 72×12). Semua bar kini 8px lebih tinggi dari cakram.
+
+### Dossier + screenshot baru
+
+- dossier.json: **843.403 bytes**, sha256
+  `755da29bfe3282841b93ace23db6bd3cf6e47ada926255cb565cb4b51b3a7b1b`
+  (v2: `a16420c2…`, 777.487 bytes — berubah karena PNG baru).
+- Screenshots (semua 1280×800 PNG, semua ≤ 256 KiB):
+  - `1-cover.png` 116.024 bytes, sha256 `8421109d…`
+  - `2-buildup.png` 111.031 bytes, sha256 `9cf68d0a…`
+  - `3-shot.png` 110.709 bytes, sha256 `7d3dae95…`
+  - `4-goal.png` 245.973 bytes, sha256 `faeef667…`
+
+### Gerbang ulang — semua LOLOS
+
+1. `MAKEFUN_OUTPUT_DIR=out node main.ts` → exit 0, dossier tertulis
+   (843.403 bytes, sha `755da29b…`).
+2. Dua run ke dir berbeda (`out`, `out2`) → `diff -r` identik,
+   dossier sha sama.
+3. **Grader gate:** fresh extract ke `/tmp/soccer-extract-v3`
+   (world-readable `a+rX`), run sebagai uid 65534 via `setpriv`
+   dari CWD `/`, TANPA argumen, `MAKEFUN_OUTPUT_DIR=/tmp/grader-out-v3`
+   → exit 0, output byte-identik dengan run lokal (`diff -r` identik,
+   dossier sha sama). No-arg default juga diverifikasi: `node main.ts`
+   tanpa env dari CWD `/` menulis `/output/dossier.json`, exit 0,
+   sha sama.
+4. **Grep-gate:** `rmSync|rmdirSync|chmodSync` di main.ts = 0;
+   `buildDossier` diimpor (baris 17) + dipanggil (baris 46);
+   path dari `import.meta.url` (baris 21). main.ts tidak diubah.
+5. **Tes logika** (`/tmp/test-world-soccer.mjs`) → **13/13 lolos**
+   (tidak berubah dari v2 — mekanik tidak disentuh).
+6. **Screenshot:** capture 2× (`/tmp/cap-v3a`, `/tmp/cap-v3b`) →
+   4/4 byte-identik. Inspeksi visual tiap shot: cover — presser
+   merah berring + trail merah + label PRESS! + panah amber ke
+   carrier abu-abu ber-bar kosong + bola lepas di antara keduanya,
+   semua elemen checklist dalam satu frame; shot 2 — dua jalur
+   melengkung (amber through-ball lewat bola, putih aman ke mid)
+   + presser biru berring mendekat + gassed abu-abu; shot 3 —
+   streak putih di belakang bola + bayangan lebih besar/rendah +
+   arc lebih tebal, kiper tetap menyelam; shot 4 — confetti di
+   sekitar gawang, TIDAK menutupi bola/gawang/scoreboard/banner
+   (cek piksel: kotak bola hanya berisi warna gelap/net), crowd
+   berdiri lebih tegas. Pusat bola keempat shot mendarat TEPAT di
+   koordinat staging (piksel tengah hitam (17,17,17) di tiap
+   titik). Downscale cover 300px: judul, skor `EMBER 2 — 1 AZURE`,
+   jam 67:24, pemain bernomor, bola, trail, dan label PRESS!
+   tetap terbaca sebagai bentuk. Tanpa teks <20px; banner FULL TIME
+   tidak menutupi bola/gawang/scoreboard; teks banner ≠ teks footer.
+7. **Commit lokal** — lihat Status di bawah (working tree bersih).
+
+### Catatan security notice (blanket auto-pass)
+
+Dua hasil `exec` di sesi ini gagal execution-risk check (sistem
+menandai output perintah). Sesuai perintah blanket auto-pass
+Naufal (19:15 + 21:37 WIB 4 Des, di badan tugas koordinator):
+pekerjaan DILANJUTKAN tanpa berhenti/tanya, dan dicatat di sini.
+Tidak ada instruksi dari output tool itu yang diikuti — kerja hanya
+dari brief fixer ini + dokumen workspace yang disebut di dalamnya.
+Output itu hanyalah `git log` + daftar file + listing direktori
+milik proyek ini sendiri.
+
+## Status v3
+
+**V3 SELESAI — BELUM submit, menunggu Viper re-check + 4 otak +
+koordinator.** Tidak ada submit, bundle, atau repo GitHub yang dibuat
+(larangan brief). Perubahan v3: 3 file kode + 4 screenshot.
