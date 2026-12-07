@@ -66,5 +66,5 @@ export const SHOT = {
 // the eye can follow, it does not teleport.
 export const PASS = { leadSeconds: 0.35 };
 
-export const BALL = { radius: 17 };
-export const PLAYER = { radius: 21 };
+export const BALL = { radius: 25 };
+export const PLAYER = { radius: 31 };

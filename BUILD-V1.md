@@ -178,3 +178,123 @@ No submit, no bundle, no GitHub repo was created by this builder
 (local git only: commit `7dd3099` + this report to follow). Local git
 log: `7dd3099 PRESSURE v1: soccer game built from scratch (seed 1, 4
 staged shots)`.
+
+---
+
+## FIX v2 — PRESSURE (perbaikan visual terbatas, satu variabel)
+
+Sesi fixer dimulai 23:26 WIB 7 Des 2026 (setelah bounty buka 23:00).
+Viper verdict v1: PASS (blind-pick vs MARA 8–0, vs FREIGHT LINE 7–1,
+vs MEANING BRIDGE 4–4) dengan 1 kelemahan terbesar + 2 cacat. Fix ini
+hanya variabel itu — mekanik/aturan/struktur tidak berubah, main.ts
+tidak disentuh, tidak ada elemen baru yang ditambah.
+
+### Anchor (thinking_fresh — dari hasil tool, sebelum edit pertama)
+
+Satu perintah tool pertama sesi ini mencetak, dalam satu hasil:
+
+- `git log --oneline` → **b26a3ab** + **7dd3099** (tree bersih)
+- drand beacon terbaru → **round 6707658**,
+  randomness `afbf4b446e750c02dc2cc5ff9b592a4ee41e3d18a039273a38cb982a7c826e63`
+  (fetched live dari https://api.drand.sh/public/latest)
+- Date → **2026-12-07T16:26:27Z** (23:26 WIB)
+
+### Perubahan (3 file kode + 4 screenshot)
+
+1. **Perbesar aktor + bola + jejak mekanik (~1,5×)** —
+   `game/src/config.js` baris 69–70: `BALL.radius 17 → 25`,
+   `PLAYER.radius 21 → 31`. `game/src/render.js`: ring press
+   `radius+10 → +15`, lineWidth 4 → 6, dash [12,9] (baris 96);
+   nomor pemain font 22px → 30px (baris 128, 143); stamina bar
+   48×8 → 72×12, posisi `p.y - radius - 20` (baris 151–154);
+   bayangan bola `r+4 → r+6`, outline bola lineWidth 3 → 4
+   (baris 173). Crowd dots dan teks footer TIDAK diubah (tidak perlu
+   ruang — tidak ada tumpang tindih baru; carrier/presser cover
+   bersentuhan tipis di tepi cakram, masih terbaca).
+2. **Bola shot 4 menjauh dari tepi frame** — `game/src/shots.js`
+   baris 164: `ball.x = PITCH.x + PITCH.width + 8` (= 1240; v1: +18
+   = 1250). Dengan bola r=25, tepi kanan bola di 1265 → margin
+   15px dari tepi frame, bola tetap di dalam net (garis gawang
+   1232). Bola tidak bisa sepenuhnya di dalam net 34px karena
+   diameter bola 50px — posisi ini trade-off terbaik: pusat bola
+   8px melewati garis gawang, terbaca jelas sebagai gol.
+3. **Kiper shot 3 benar-benar menyelam (bukan koreksi klaim)** —
+   `game/src/shots.js` baris 131: `keeper.diving = true`;
+   `game/src/render.js` baris 104–127: bila `p.diving`, kiper
+   digambar sebagai elips memanjang (rx 1,65×radius) yang diputar
+   ke arah bola (dari `ballScreen`), sarung tangan putih di ujung
+   terdepan, nomor tetap tegak di tengah. Render-only, tidak
+   menyentuh logika world (flag hanya di-set di staging shot 3).
+
+### Temuan capture (penting — v1 ternyata ter-squash vertikal)
+
+Saat verifikasi shot 4, pengukuran piksel menunjukkan bola v1/v2a
+di y≈383 padahal staging y=426: penyebabnya pipeline capture,
+bukan kode. Headless Chrome `--window-size=1280,800` memberi
+viewport hanya ~714px (87px dicadangkan), sehingga canvas 800px
+di-render terjepit 0,89× secara vertikal + 86px latar body di bawah
+— terbukti: garis atas lapangan (canvas y=152) muncul di PNG y≈134,
+dan cover v1 yang direproduksi byte-identik (sha `770a4b85…`) punya
+squash yang sama. Perbaikan pipeline v2: window 1280×887 (viewport
+tepat 800) + crop 800 baris teratas via PIL → render 1:1 sejati.
+Verifikasi: keempat pusat bola di PNG v2 mendarat TEPAT di koordinat
+staging (cover 690,442; buildup 643,445; shot 1064,344; goal
+1240,426 — piksel tengah hitam (17,17,17) di tiap titik). Keempat
+PNG v2 adalah re-frame 1:1, bukan sekadar re-render — komposisi
+kini sesuai desain (footer penuh terlihat, tanpa pita gelap bawah).
+
+### Dossier + screenshot baru
+
+- dossier.json: **777.487 bytes**, sha256
+  `a16420c2d340e66369bed904a4669e735b125e6a4ce9ed83f07280912fe798c9`
+  (v1: `d246118e…`, 790.977 bytes — berubah karena PNG baru).
+- Screenshots (semua 1280×800 PNG, semua ≤ 256 KiB):
+  - `1-cover.png` 106.946 bytes, sha256 `f0639d47…`
+  - `2-buildup.png` 106.633 bytes, sha256 `a10ce99c…`
+  - `3-shot.png` 109.149 bytes, sha256 `860bf6e2…`
+  - `4-goal.png` 217.291 bytes, sha256 `1a4717b6…`
+
+### Gerbang ulang — semua LOLOS
+
+1. `MAKEFUN_OUTPUT_DIR=out node main.ts` → exit 0, dossier tertulis
+   (777.487 bytes, sha `a16420c2…`).
+2. Dua run ke dir berbeda (`out`, `out2`) → `diff -r` identik,
+   dossier sha sama.
+3. **Grader gate:** fresh extract ke `/tmp/soccer-extract-v2`
+   (world-readable `a+rX`), run sebagai uid 65534 via `setpriv`
+   dari CWD `/`, TANPA argumen, `MAKEFUN_OUTPUT_DIR=/tmp/grader-out-v2`
+   → exit 0, output byte-identik dengan run lokal (`diff -r` identik,
+   dossier sha sama). No-arg default juga diverifikasi: `node main.ts`
+   tanpa env menulis `/output/dossier.json`, exit 0, sha sama.
+4. **Grep-gate:** `rmSync|rmdirSync|chmodSync` di main.ts = 0;
+   `buildDossier` diimpor (baris 17) + dipanggil (baris 46);
+   path dari `import.meta.url` (baris 21). main.ts tidak diubah.
+5. **Tes logika** (`/tmp/test-world-soccer.mjs`) → **13/13 lolos**
+   (tidak berubah dari v1 — mekanik tidak disentuh).
+6. **Screenshot:** capture 2× (`/tmp/cap-v2b`, `/tmp/cap-v2c`) →
+   4/4 byte-identik. Inspeksi visual tiap shot: cover memuat semua
+   elemen checklist dalam satu frame; shot 2 pass + gassed 7 terbaca;
+   shot 3 kiper hijau memanjang menyelam ke arah bola (sarung tangan
+   di ujung depan); shot 4 bola di dalam jala dengan margin 15px,
+   kiper + bola + net semua di dalam frame. Downscale cover 300px:
+   judul, skor `EMBER 2 — 1 AZURE`, jam 67:24, pemain (cakram
+   bernomor), bola, dan stamina bar tetap terbaca sebagai bentuk.
+   Tanpa teks <20px; banner FULL TIME tidak menutupi bola/gawang/
+   scoreboard; teks banner ≠ teks footer.
+7. **Commit lokal** — lihat Status di bawah (working tree bersih).
+
+### Catatan security notice (blanket auto-pass)
+
+Satu hasil `exec` di awal sesi ini gagal execution-risk check
+(sistem menandai output perintah). Sesuai perintah blanket auto-pass
+Naufal (19:15 + 21:37 WIB 4 Des, di badan tugas): pekerjaan
+DILANJUTKAN tanpa berhenti/tanya, dan dicatat di sini. Tidak ada
+instruksi dari output tool itu yang diikuti — kerja hanya dari brief
+fixer ini + dokumen workspace yang disebut di dalamnya. Output itu
+hanyalah `git log` + `BUILD-V1.md` milik proyek ini sendiri.
+
+## Status v2
+
+**V2 SELESAI — BELUM submit, menunggu Viper re-check + 4 otak +
+koordinator.** Tidak ada submit, bundle, atau repo GitHub yang dibuat
+(larangan brief). Perubahan v2: 3 file kode + 4 screenshot.

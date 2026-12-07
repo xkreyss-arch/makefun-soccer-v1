@@ -90,36 +90,68 @@ function drawPlayers(ctx, world) {
     if (p.pressing) {
       ctx.save();
       ctx.strokeStyle = '#ffb03a';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 6;
+      ctx.setLineDash([12, 9]);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, PLAYER.radius + 10, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, PLAYER.radius + 15, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    // Body: shirt circle, shorts band, number.
-    ctx.fillStyle = exhausted ? '#8a8f98' : kit.shirt;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, PLAYER.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#0a1428';
-    ctx.stroke();
-    ctx.fillStyle = kit.shorts;
-    ctx.fillRect(p.x - PLAYER.radius + 4, p.y + 8, PLAYER.radius * 2 - 8, 9);
-    ctx.fillStyle = kit.number;
-    ctx.font = '900 22px Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(p.num), p.x, p.y - 2);
+    // Body: shirt circle, shorts band, number. A diving keeper is
+    // drawn as a body stretched toward the ball instead — a disc
+    // cannot read as a dive, an elongated shape can.
+    if (p.diving) {
+      const ballPos = ballScreen(world.ball);
+      const ang = Math.atan2(ballPos.y - p.y, ballPos.x - p.x);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = exhausted ? '#8a8f98' : kit.shirt;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, PLAYER.radius * 1.65, PLAYER.radius * 0.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#0a1428';
+      ctx.stroke();
+      // Gloves at the leading tip, reaching for the ball.
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(PLAYER.radius * 1.65, -10, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(PLAYER.radius * 1.65, 10, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = kit.number;
+      ctx.font = '900 30px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(p.num), p.x, p.y - 2);
+    } else {
+      ctx.fillStyle = exhausted ? '#8a8f98' : kit.shirt;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, PLAYER.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#0a1428';
+      ctx.stroke();
+      ctx.fillStyle = kit.shorts;
+      ctx.fillRect(p.x - PLAYER.radius + 6, p.y + 12, PLAYER.radius * 2 - 12, 13);
+      ctx.fillStyle = kit.number;
+      ctx.font = '900 30px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(p.num), p.x, p.y - 2);
+    }
 
     // Stamina bar above the player: green when fresh, amber when low,
     // red when gassed — readable by shape and colour, not by a label.
-    const w = 48;
-    const h = 8;
+    const w = 72;
+    const h = 12;
     const bx = p.x - w / 2;
-    const by = p.y - PLAYER.radius - 16;
+    const by = p.y - PLAYER.radius - 20;
     const frac = staminaFraction(p);
     ctx.fillStyle = '#0a1428';
     ctx.fillRect(bx - 2, by - 2, w + 4, h + 4);
@@ -138,7 +170,7 @@ function drawBall(ctx, world) {
   // Shadow stays on the ground.
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
-  ctx.ellipse(pos.shadowX, pos.shadowY + 12, BALL.radius + 4, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(pos.shadowX, pos.shadowY + 12, BALL.radius + 6, 10, 0, 0, Math.PI * 2);
   ctx.fill();
   // The ball itself, drawn at its height.
   const scale = 1 + Math.min(0.35, ball.z / 500);
@@ -147,7 +179,7 @@ function drawBall(ctx, world) {
   ctx.beginPath();
   ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 4;
   ctx.strokeStyle = '#111111';
   ctx.stroke();
   // Patches so the ball reads as a ball at speed, not a white dot.

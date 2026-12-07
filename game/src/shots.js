@@ -125,8 +125,10 @@ function stageShotOnGoal(world) {
   ball.flightDuration = 0.7;
   ball.receiver = null;
   world.possession = 'ember';
-  // The keeper dives across toward the rising ball.
+  // The keeper dives across toward the rising ball: p.diving makes
+  // render draw him stretched toward the ball, gloves first.
   const keeper = place(find(world, 'azure', 'keeper'), 1150, 470);
+  keeper.diving = true;
   keeper.stamina = 82;
   place(find(world, 'azure', 'def'), 1020, 320);
   place(find(world, 'azure', 'def2'), 1000, 560);
@@ -153,11 +155,13 @@ function stageGoalFullTime(world) {
   world.message = 'Ember win it late — the away end is silent.';
   const scorer = place(find(world, 'ember', 'fwd'), 1120, 470);
   scorer.stamina = 41;
-  // The ball, inside the right-hand net.
+  // The ball, inside the right-hand net — centred 8px past the goal
+  // line (1232), so with the 25px ball its right edge stops at 1265:
+  // 15px clear of the frame edge, still fully read as in the net.
   const ball = world.ball;
   ball.inFlight = false;
   ball.flightKind = null;
-  ball.x = PITCH.x + PITCH.width + 18;
+  ball.x = PITCH.x + PITCH.width + 8;
   ball.y = 426;
   ball.z = 0;
   world.possession = 'ember';
