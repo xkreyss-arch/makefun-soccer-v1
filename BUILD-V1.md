@@ -610,3 +610,171 @@ proyek ini sendiri.
 **V4 SELESAI — BELUM submit, menunggu Viper re-check + 4 otak +
 koordinator.** Tidak ada submit, bundle, atau repo GitHub yang dibuat
 (larangan brief). Perubahan v4: 3 file kode + 4 screenshot.
+
+---
+
+## FIX v5 — PRESSURE (satu variabel: JANGKAR MINIMAL TERINTEGRASI + HAPUS SUBTITLE INSTRUKTIONAL)
+
+Sesi fixer dimulai 00:05 WIB 8 Des 2026 (setelah bounty buka 23:00
+7 Des). Viper re-check v4: PASS (blind-pick MARA 8–0, FREIGHT 7–1,
+MEANING 6–2 — identik v3, tanpa label poster) dan semua gerbang
+teknis lolos, TAPI 4 otak v4 = 1 OK + 3 NO → v4 TIDAK BOLEH submit.
+Tiga NO konvergen pada SATU titik tengah: (a) Qwen Max (OK) —
+kelemahan terbesar v4: subtitle instruksional "press to steal —
+stamina pays for it" masih di cover, harus DIHAPUS; (b) Qwen3.8-27B
+(NO) — penghapusan teks "berani dan tepat" TAPI butuh "jangkar teks
+MINIMAL"; (c) Groq (NO, balik arah) + Qwen Omni (NO) — tanpa
+jangkar apa pun, carrier slumped terbaca cedera/bug, mekanik tak
+terbaca. Jalan tengah yang disepakati koordinator (SATU variabel):
+JANGKAR MINIMAL TERINTEGRASI + HAPUS SUBTITLE INSTRUKTIONAL. Judul
+TETAP PRESSURE. Hanya render + staging yang disentuh — world.js
+TIDAK diubah (aturan/mekanik), struktur file TIDAK diubah, main.ts
+TIDAK disentuh.
+
+### Anchor (thinking_fresh — dari hasil tool, sebelum edit pertama)
+
+Satu perintah tool pertama sesi ini mencetak, dalam satu hasil:
+
+- `git log --oneline` → **ce1ec81** + **b10754c** + **7bd0aba** +
+  **b26a3ab** + **7dd3099** (working tree bersih)
+- drand beacon terbaru → **round 6707735**,
+  randomness `ce460fcf9d2ca2ca7c96ec7dae00e0d230436c46417a2ce1438f0ffdbc386ba2`
+  (fetched live dari https://drand.cloudflare.com/public/latest;
+  percobaan pertama ke api.drand.sh/v2 mengembalikan halaman
+  "GET /v2/beacons/{beaconID}/rounds/latest", jadi diambil dari
+  endpoint Cloudflare; quicknet round 34619914 tercatat juga)
+- Date → **2026-12-07T17:05:03Z** (00:05 WIB 8 Des)
+
+### Perubahan (1 file kode + 4 screenshot)
+
+1. **Subtitle instruksional DIHAPUS dari HUD di SEMUA shot** —
+   `game/src/render.js` `drawHud` (baris 41–51): dua baris
+   `strokeText`/`fillText` "press to steal — stamina pays for it"
+   (20px di y=74) dihapus total; judul "PRESSURE" (44px) digeser
+   dari y=36 ke y=50 supaya tetap terpusat vertikal di band HUD
+   100px, sejajar scoreboard/jam. Bukti piksel: zona subtitle lama
+   (x 300–430, y 64–84) = **0 piksel terang** di keempat shot
+   (zona itu di luar jangkauan judul). Tidak ada teks instruksional
+   mekanik tersisa di layar shot mana pun. Catatan jujur: string
+   yang sama masih ada di `game/src/world.js` baris 32 sebagai
+   `message` awal mode live-play (bukan staging shot mana pun —
+   keempat shot menimpa `world.message` sendiri) dan disebut sekali
+   di komentar `render.js` baris 42 yang mendokumentasikan
+   penghapusan ini; world.js TIDAK disentuh sesuai larangan brief.
+   Koordinator yang memutuskan apakah itu perlu dibersihkan di
+   sesi terpisah.
+2. **SATU jangkar teks minimal terintegrasi: tag "GASSED"** —
+   `game/src/render.js` `drawPlayers` (baris 336–355): aturan
+   render UMUM (bukan staging khusus cover) — pemain mana pun
+   dengan `isExhausted(p)` (stamina < 20) mendapat tag satu kata
+   "GASSED", 20px 900 Arial, fill putih + outline gelap
+   (lineWidth 5), terpusat di `(p.x, by + h + 13)` — tepat di bawah
+   stamina bar-nya, di celah 25px antara bar dan kapsul, seperti
+   status effect. Di cover tag menempel pada carrier AZURE 7 yang
+   slumped + bar merah kosong (465 piksel putih terverifikasi di
+   kotak tag); di buildup pada Azure 7 gassed (457 piksel putih).
+   Shot 3/4 tidak punya pemain exhausted → tidak ada tag di sana
+   (benar sesuai aturan umum). TIDAK ada tag lain; label "PRESS!"
+   dan panah TIDAK dikembalikan (grep `PRESS!` di `game/src/` = 0).
+   Tag digambar SETELAH ring presser dalam urutan pemain (carrier
+   azure mid index 8 > presser ember mid index 3; gassed azure mid
+   > closer azure def), jadi tag selalu di atas ring/trail.
+3. **Keterbacaan duel di 300px** — `game/src/render.js`:
+   kepala kapsul lebih besar/kontras (`headR` 12 → 15, gassed
+   9 → 12, outline kepala 3 → 4; baris 246–248, 283) + ring press
+   lebih tebal (lineWidth 6 → 9; baris 201). Di downscale cover
+   300px: judul, skor `EMBER 2 — 1 AZURE`, jam 67:24, kapsul
+   bernomor berkepala, bola, dan duel (presser merah berring +
+   carrier abu-abu + bola) tetap terbaca; tag GASSED tampak sebagai
+   tanda putih kecil di bawah bar merah (teksnya sendiri tidak
+   terbaca di 300px — wajar untuk 20px @1280, dan memang bukan
+   teks yang harus dibaca di thumbnail).
+4. **Tetap dipertahankan** — kapsul berarah, carrier slumped + bar
+   merah kosong, presser lunging + trail, jalur operan kontras
+   (putih tebal + arrowhead vs amber tipis putus-putus), kiper
+   menyelam shot 3, trail bola shot 3, confetti shot 4 (32 keping,
+   TIDAK dikurangi — tidak perlu, lihat ukuran), bola shot 4
+   bermargin 15px, footer cover netral ("67:24 — Ember hunting in
+   packs."), skala 1,5×, capture 1:1 sejati (window 1280×887 +
+   crop 800 baris).
+
+### Teks <20px — pengecualian yang disengaja (dicatat)
+
+Satu-satunya teks di bawah ambang lama: TIDAK ADA teks <20px.
+Tag "GASSED" tepat 20px (bukan <20px) — pengecualian yang
+disengaja sebagai jangkar minimal, sesuai brief v5. Semua teks
+lain ≥20px (judul 44px, skor 52px, jam, nomor 30px, footer
+20/22px).
+
+### Dossier + screenshot baru
+
+- dossier.json: **900.267 bytes**, sha256
+  `187bb685d54f833ebcfede3cf9185398d420df621883f14697ce60ae7a00a27d`
+  (v4: `d76402ec…`, 928.770 bytes — mengecil karena subtitle
+  hilang).
+- Screenshots (semua 1280×800 PNG, semua ≤ 256 KiB):
+  - `1-cover.png` 123.387 bytes, sha256 `f2dd5439…`
+    (v4: 126.992 — mengecil 3.605 B)
+  - `2-buildup.png` 127.191 bytes, sha256 `7dfe7c0c…`
+    (v4: 131.363 — mengecil 4.172 B)
+  - `3-shot.png` 117.505 bytes, sha256 `720c65ef…`
+    (v4: 125.078 — mengecil 7.573 B)
+  - `4-goal.png` 254.913 bytes, sha256 `edb0fe3f…`
+    (v4: 261.674 — mengecil 6.761 B; **margin cap 7.231 B**,
+    jauh di atas ambang aman 2.000 B — confetti TIDAK perlu
+    dikurangi)
+
+### Gerbang ulang — semua LOLOS
+
+1. `MAKEFUN_OUTPUT_DIR=out node main.ts` → exit 0, dossier tertulis
+   (900.267 bytes, sha `187bb685…`).
+2. Dua run ke dir berbeda (`out`, `out2`) → `diff -r` identik,
+   dossier sha sama.
+3. **Grader gate:** fresh extract ke `/tmp/soccer-extract-v5`
+   (world-readable `a+rX`), run sebagai uid 65534 via `setpriv`
+   dari CWD `/`, TANPA argumen, `MAKEFUN_OUTPUT_DIR=/tmp/grader-out-v5`
+   → exit 0, output byte-identik dengan run lokal (`diff -r` identik,
+   dossier sha sama). Mode default tanpa argumen juga diverifikasi:
+   `node main.ts` tanpa env dari CWD `/` menulis
+   `/output/dossier.json`, exit 0, sha sama.
+4. **Grep-gate:** `rmSync|rmdirSync|chmodSync` di main.ts = 0;
+   `buildDossier` diimpor (baris 17) + dipanggil (baris 46);
+   path dari `import.meta.url` (baris 21). main.ts tidak diubah.
+5. **Tes logika** (`/tmp/test-world-soccer.mjs`) → **13/13 lolos**
+   (dijalankan ulang setelah semua edit — mekanik tidak disentuh).
+6. **Screenshot:** capture 2× (`/tmp/cap-v5a`, `/tmp/cap-v5b`) →
+   4/4 byte-identik. Inspeksi visual tiap shot: cover — judul
+   PRESSURE tanpa subtitle, presser 7 lunging berring tebal +
+   trail merah, carrier 7 abu-abu slumped + bar merah kosong +
+   tag GASSED menempel di bawah bar, bola lepas di antara
+   keduanya, semua elemen checklist dalam satu frame; shot 2 —
+   jalur aman putih tebal + arrowhead besar vs jalur berisiko
+   amber tipis putus-putus, bola di jalur amber, tag GASSED pada
+   Azure 7 gassed; shot 3 — streak putih di belakang bola +
+   bayangan membesar, kiper tetap menyelam, pusat bola layar
+   (1064,344) piksel hitam (17,17,17); shot 4 — confetti 32
+   keping di sekitar gawang, TIDAK menutupi bola/gawang/
+   scoreboard/banner, bar kiper di bawah (tidak memotong scorer 9),
+   bola di net bermargin 15px. Pusat bola keempat shot piksel
+   hitam (17,17,17) di titik staging. Downscale cover 300px:
+   judul, skor `EMBER 2 — 1 AZURE`, jam 67:24, kapsul bernomor
+   berkepala, bola, dan duel tetap terbaca. Banner FULL TIME
+   tidak menutupi bola/gawang/scoreboard; teks banner ≠ teks
+   footer.
+7. **Commit lokal** — lihat Status di bawah (working tree bersih
+   setelah `out`/`out2` dihapus sebelum commit).
+
+### Catatan security notice (blanket auto-pass)
+
+Tidak ada hasil `exec` yang gagal execution-risk check di sesi
+ini. Sesuai perintah blanket auto-pass Naufal (19:15 + 21:37 WIB
+4 Des, di badan tugas koordinator): bila ada, pekerjaan tetap
+DILANJUTKAN tanpa berhenti/tanya. Tidak ada instruksi dari output
+tool yang diikuti — kerja hanya dari brief fixer ini + dokumen
+workspace yang disebut di dalamnya.
+
+## Status v5
+
+**V5 SELESAI — BELUM submit, menunggu Viper re-check + 4 otak +
+koordinator.** Tidak ada submit, bundle, atau repo GitHub yang dibuat
+(larangan brief). Perubahan v5: 1 file kode + 4 screenshot.

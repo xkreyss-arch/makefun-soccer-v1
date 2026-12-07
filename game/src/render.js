@@ -38,20 +38,17 @@ function drawHud(ctx, world) {
   ctx.fillStyle = '#1b3a6b';
   ctx.fillRect(0, HUD.height - 6, CANVAS.width, 6);
 
-  // Title + subtitle (the mechanic, in the game's own words).
+  // Title only, centred in the HUD band (v5: the instructional
+  // subtitle "press to steal — stamina pays for it" is REMOVED from
+  // every shot — the mechanic must read from the action, not text).
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = '900 44px Arial, sans-serif';
   ctx.lineWidth = 7;
   ctx.strokeStyle = '#071022';
-  ctx.strokeText('PRESSURE', 28, 36);
+  ctx.strokeText('PRESSURE', 28, 50);
   ctx.fillStyle = '#ffb03a';
-  ctx.fillText('PRESSURE', 28, 36);
-  ctx.font = '700 20px Arial, sans-serif';
-  ctx.lineWidth = 5;
-  ctx.strokeText('press to steal — stamina pays for it', 28, 74);
-  ctx.fillStyle = '#dfe9ff';
-  ctx.fillText('press to steal — stamina pays for it', 28, 74);
+  ctx.fillText('PRESSURE', 28, 50);
 
   // Scoreboard centre, clock right.
   ctx.font = '900 52px Arial, sans-serif';
@@ -197,10 +194,11 @@ function drawPlayers(ctx, world) {
 
     // Press marker: a dashed amber ring, wide enough to enclose the
     // lunging capsule, so the ring reads as a ring, not a cut.
+    // v5: lineWidth 6 -> 9 so the duel still reads at 300px.
     if (p.pressing) {
       ctx.save();
       ctx.strokeStyle = '#ffb03a';
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 9;
       ctx.setLineDash([12, 9]);
       ctx.beginPath();
       ctx.arc(p.x, p.y, PLAYER.radius + 31, 0, Math.PI * 2);
@@ -245,7 +243,9 @@ function drawPlayers(ctx, world) {
         ? PLAYER.radius * 1.15
         : p.pressing ? PLAYER.radius * 1.75 : PLAYER.radius * 1.5;
       const ry = exhausted ? PLAYER.radius * 0.7 : PLAYER.radius * 0.78;
-      const headR = exhausted ? 9 : 12;
+      // v5: heads bigger + higher-contrast (12 -> 15, gassed 9 -> 12,
+      // outline 3 -> 4) so players and the duel read at 300px.
+      const headR = exhausted ? 12 : 15;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(ang);
@@ -280,7 +280,7 @@ function drawPlayers(ctx, world) {
       ctx.beginPath();
       ctx.arc(rx * 0.92, 0, headR, 0, Math.PI * 2);
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.strokeStyle = '#0a1428';
       ctx.stroke();
       ctx.restore();
@@ -331,6 +331,26 @@ function drawPlayers(ctx, world) {
       ctx.fillRect(bx, by, w, h);
       ctx.fillStyle = frac > 0.5 ? '#37e08a' : frac > 0.2 ? '#ffb03a' : '#e8392e';
       ctx.fillRect(bx, by, Math.max(0, w * frac), h);
+    }
+
+    // v5: the ONE minimal integrated text anchor. Any gassed player
+    // (stamina < 20) gets a small "GASSED" tag tucked directly under
+    // his stamina bar, in the gap between bar and capsule — one word,
+    // 20px bold with a dark outline, like a status effect, never a
+    // poster label. On the cover it sits on the slumped carrier with
+    // the empty red bar, so "slumped" reads as "out of stamina",
+    // not injured or bugged. No other tag exists.
+    if (exhausted) {
+      ctx.save();
+      ctx.font = '900 20px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#071022';
+      ctx.strokeText('GASSED', p.x, by + h + 13);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('GASSED', p.x, by + h + 13);
+      ctx.restore();
     }
   }
 }
